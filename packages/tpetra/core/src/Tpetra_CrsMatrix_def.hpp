@@ -49,6 +49,7 @@
 #include "KokkosBlas1_scal.hpp"
 #include "KokkosSparse_getDiagCopy.hpp"
 #include "KokkosSparse_spmv.hpp"
+#include "Tpetra_Details_RangeShuffleSpMV.hpp"
 #include "Tpetra_computeRowAndColumnOneNorms_decl.hpp"
 
 #include <memory>
@@ -4971,7 +4972,14 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
       throw std::invalid_argument("Tpetra::CrsMatrix::localApply: invalid mode");
   }
 
-  if (applyHelper->shouldUseIntRowptrs()) {
+#if defined(KOKKOS_ENABLE_CUDA)
+  if ((modeKK == KokkosSparse::NoTranspose) && (X_lcl.extent(1) == 1) && Details::Behavior::useRangeShuffleSpMV()) {
+    Details::spmv_range_shuffle(
+        modeKK,
+        impl_scalar_type(alpha), A_lcl, Kokkos::subview(X_lcl, Kokkos::ALL(), 0), impl_scalar_type(beta), Kokkos::subview(Y_lcl, Kokkos::ALL(), 0));
+  } else
+#endif
+      if (applyHelper->shouldUseIntRowptrs()) {
     auto A_lcl_int_rowptrs = applyHelper->getIntRowptrMatrix(A_lcl);
     KokkosSparse::spmv(
         &applyHelper->handle_int, modeKK,
@@ -5489,7 +5497,7 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
 }
 
 template <class Scalar, class LocalOrdinal, class GlobalOrdinal, class Node>
-void copyAndPermuteStaticGraphNew(
+void copyAndPermuteStorageOptimizedGraphNew(
     const RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& srcMat,
     RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& tgtMat,
     const size_t numSameIDs,
@@ -5499,7 +5507,7 @@ void copyAndPermuteStaticGraphNew(
 
 template <class Scalar, class LocalOrdinal, class GlobalOrdinal, class Node>
 void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
-    copyAndPermuteStaticGraph(
+    copyAndPermuteStorageOptimizedGraph(
         const RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& srcMat,
         const size_t numSameIDs,
         const LocalOrdinal permuteToLIDs[],
@@ -5511,10 +5519,10 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
   using Teuchos::ArrayView;
   using LO                   = LocalOrdinal;
   using GO                   = GlobalOrdinal;
-  const char tfecfFuncName[] = "copyAndPermuteStaticGraph";
+  const char tfecfFuncName[] = "copyAndPermuteStorageOptimizedGraph";
   const char suffix[] =
       "  Please report this bug to the Tpetra developers.";
-  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteStaticGraph");
+  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteStorageOptimizedGraph");
 
   const bool debug   = Details::Behavior::debug("CrsGraph");
   const bool verbose = Details::Behavior::verbose("CrsGraph");
@@ -5734,7 +5742,7 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
 
 template <class Scalar, class LocalOrdinal, class GlobalOrdinal, class Node>
 void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
-    copyAndPermuteNonStaticGraph(
+    copyAndPermuteNonStorageOptimizedGraph(
         const RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& srcMat,
         const size_t numSameIDs,
         const Kokkos::DualView<const local_ordinal_type*, buffer_device_type>& permuteToLIDs_dv,
@@ -5746,10 +5754,10 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
   using Teuchos::ArrayView;
   using LO                   = LocalOrdinal;
   using GO                   = GlobalOrdinal;
-  const char tfecfFuncName[] = "copyAndPermuteNonStaticGraph";
+  const char tfecfFuncName[] = "copyAndPermuteNonStorageOptimizedGraph";
   const char suffix[] =
       "  Please report this bug to the Tpetra developers.";
-  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteNonStaticGraph");
+  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteNonStorageOptimizedGraph");
 
   const bool debug   = Details::Behavior::debug("CrsGraph");
   const bool verbose = Details::Behavior::verbose("CrsGraph");
@@ -5964,13 +5972,13 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
   // it in checkSizes().
   using RMT         = RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>;
   const RMT& srcMat = dynamic_cast<const RMT&>(srcObj);
-  if (isStaticGraph()) {
+  if (isStaticGraph() || isStorageOptimized()) {
     if (Details::Behavior::useNewCopyAndPermute()) {
       TEUCHOS_ASSERT(!permuteToLIDs.need_sync_device());
       auto permuteToLIDs_d = permuteToLIDs.view_device();
       TEUCHOS_ASSERT(!permuteFromLIDs.need_sync_device());
       auto permuteFromLIDs_d = permuteFromLIDs.view_device();
-      copyAndPermuteStaticGraphNew(
+      copyAndPermuteStorageOptimizedGraphNew(
           srcMat, *this, numSameIDs, permuteToLIDs_d.data(), permuteFromLIDs_d.data(), numPermute);
 
     } else {
@@ -5979,14 +5987,14 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
       TEUCHOS_ASSERT(!permuteFromLIDs.need_sync_host());
       auto permuteFromLIDs_h = permuteFromLIDs.view_host();
 
-      copyAndPermuteStaticGraph(srcMat, numSameIDs,
-                                permuteToLIDs_h.data(),
-                                permuteFromLIDs_h.data(),
-                                numPermute);
+      copyAndPermuteStorageOptimizedGraph(srcMat, numSameIDs,
+                                          permuteToLIDs_h.data(),
+                                          permuteFromLIDs_h.data(),
+                                          numPermute);
     }
   } else {
-    copyAndPermuteNonStaticGraph(srcMat, numSameIDs, permuteToLIDs,
-                                 permuteFromLIDs, numPermute);
+    copyAndPermuteNonStorageOptimizedGraph(srcMat, numSameIDs, permuteToLIDs,
+                                           permuteFromLIDs, numPermute);
   }
 
   if (verbose) {
@@ -6676,7 +6684,7 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
         const bool verbose) {
   const char tfecfFuncName[] = "combineGlobalValues: ";
 
-  if (isStaticGraph()) {
+  if (isStaticGraph() || isStorageOptimized()) {
     // INSERT doesn't make sense for a static graph, since you
     // aren't allowed to change the structure of the graph.
     // However, all the other combine modes work.
@@ -8871,7 +8879,7 @@ void CrsMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>::
 }
 
 template <class Scalar, class LocalOrdinal, class GlobalOrdinal, class Node>
-void copyAndPermuteStaticGraphNew(
+void copyAndPermuteStorageOptimizedGraphNew(
     const RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& srcMat,
     RowMatrix<Scalar, LocalOrdinal, GlobalOrdinal, Node>& tgtMat,
     const size_t numSameIDs,
@@ -8895,7 +8903,7 @@ void copyAndPermuteStaticGraphNew(
 
   const LocalOrdinal LINV = Teuchos::OrdinalTraits<LocalOrdinal>::invalid();
 
-  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteStaticGraphNew");
+  ProfilingRegion regionCAP("Tpetra::CrsMatrix::copyAndPermuteStorageOptimizedGraphNew");
 
   const crs_matrix_type* srcMatCrsPtr = dynamic_cast<const crs_matrix_type*>(&srcMat);
   TEUCHOS_TEST_FOR_EXCEPTION(srcMatCrsPtr == nullptr, std::runtime_error, "bad srcMatCrsPtr");
@@ -8965,7 +8973,7 @@ void copyAndPermuteStaticGraphNew(
     auto tvals = tgtMatCrs.getLocalValuesDevice(Access::ReadWrite);
 
     Kokkos::parallel_for(
-        "Tpetra_CrsMatrix::copyAndPermuteStaticGraph",
+        "Tpetra_CrsMatrix::copyAndPermuteStorageOptimizedGraph",
         range_type(0, numSameIDs_as_LID),
         KOKKOS_LAMBDA(const LO sourceLID) {
           local_inds_device_value_t start     = srcLocalRowPtrsDevice(sourceLID);
