@@ -7,6 +7,7 @@
 // *****************************************************************************
 // @HEADER
 
+#include "Kokkos_Core.hpp"
 #include "Teuchos_EnvVariables.hpp"
 #include "Teuchos_OrdinalTraits.hpp"
 #include "Teuchos_TestForException.hpp"
@@ -555,7 +556,7 @@ bool Behavior::timeKokkosFunctions() {
 }
 
 bool Behavior::useNewCopyAndPermute() {
-  constexpr bool defaultValue(false);
+  constexpr bool defaultValue(true);
 
   static bool value_       = defaultValue;
   static bool initialized_ = false;
