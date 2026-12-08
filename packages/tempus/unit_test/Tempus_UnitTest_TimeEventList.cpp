@@ -1,3 +1,6 @@
+#ifndef _USE_MATH_DEFINES
+#define _USE_MATH_DEFINES
+#endif
 //@HEADER
 // *****************************************************************************
 //          Tempus: Time Integration and Sensitivity Analysis Package

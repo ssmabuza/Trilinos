@@ -196,10 +196,10 @@ void build_element_from_topology_verify_ordinals_and_permutations(stk::mesh::Bul
   stk::mesh::Entity elem = stk::mesh::declare_element(bulk, elem_part, element_id[0], elem_node_ids);
 
   stk::mesh::EntityVector side_nodes;
-  uint num_sides = topo.num_sides();
+  unsigned int num_sides = topo.num_sides();
   stk::topology::rank_t sub_topo_rank = topo.side_rank();
 
-  for(uint i = 0; i < num_sides; ++i)
+  for(unsigned int i = 0; i < num_sides; ++i)
   {
     // FIXME SHELL_SIDE_TOPO
     if (topo.is_shell() && topo.side_rank() == stk::topology::FACE_RANK && i >= topo.num_faces()) { continue; }
@@ -209,7 +209,7 @@ void build_element_from_topology_verify_ordinals_and_permutations(stk::mesh::Bul
 
     side_nodes.clear();
 
-    for (uint j = 0; j < sub_topo.num_nodes(); ++j)
+    for (unsigned int j = 0; j < sub_topo.num_nodes(); ++j)
     {
       stk::mesh::Entity side_node = bulk.get_entity(stk::topology::NODE_RANK, gold_side_node_ids[i][j]);
       side_nodes.push_back(side_node);
@@ -227,15 +227,15 @@ void build_element_from_topology_verify_ordinals_and_permutations(stk::mesh::Bul
   }
 
   stk::mesh::EntityVector edge_nodes;
-  uint num_edges = topo.num_edges();
+  unsigned int num_edges = topo.num_edges();
 
-  for(uint i = 0; i < num_edges; ++i)
+  for(unsigned int i = 0; i < num_edges; ++i)
   {
     edge_nodes.clear();
 
     stk::mesh::Entity edge = bulk.declare_edge(edge_ids[i], stk::mesh::ConstPartVector{&meta.get_topology_root_part(topo.edge_topology(i))});
 
-    for (uint j = 0; j < topo.edge_topology(i).num_nodes(); ++j)
+    for (unsigned int j = 0; j < topo.edge_topology(i).num_nodes(); ++j)
     {
       stk::mesh::Entity edge_node = bulk.get_entity(stk::topology::NODE_RANK, gold_edge_node_ids[i][j]);
       edge_nodes.push_back(edge_node);
@@ -272,17 +272,17 @@ void verify_unbuildable_element(stk::mesh::BulkData &bulk,
   stk::mesh::Entity elem = stk::mesh::declare_element(bulk, elem_part, element_id[0], elem_node_ids);
 
   stk::mesh::EntityVector side_nodes;
-  uint num_sides = topo.num_sides();
+  unsigned int num_sides = topo.num_sides();
   stk::topology::rank_t sub_topo_rank = topo.side_rank();
 
-  for(uint i = 0; i < num_sides; ++i)
+  for(unsigned int i = 0; i < num_sides; ++i)
   {
     stk::topology sub_topo = topo.side_topology(i);
     side_nodes.clear();
 
     stk::mesh::Entity side = bulk.declare_solo_side(side_ids[i], {&meta.get_topology_root_part(sub_topo)});
 
-    for (uint j = 0; j < sub_topo.num_nodes(); ++j)
+    for (unsigned int j = 0; j < sub_topo.num_nodes(); ++j)
     {
       stk::mesh::Entity side_node = bulk.get_entity(stk::topology::NODE_RANK, gold_side_node_ids[i][j]);
       side_nodes.push_back(side_node);
@@ -310,15 +310,15 @@ void verify_unbuildable_element(stk::mesh::BulkData &bulk,
   }
 
   stk::mesh::EntityVector edge_nodes;
-  uint num_edges = topo.num_edges();
+  unsigned int num_edges = topo.num_edges();
 
-  for(uint i = 0; i < num_edges; ++i)
+  for(unsigned int i = 0; i < num_edges; ++i)
   {
     edge_nodes.clear();
 
     stk::mesh::Entity edge = bulk.declare_edge(edge_ids[i], stk::mesh::ConstPartVector{&meta.get_topology_root_part(topo.edge_topology(i))});
 
-    for (uint j = 0; j < topo.edge_topology(i).num_nodes(); ++j)
+    for (unsigned int j = 0; j < topo.edge_topology(i).num_nodes(); ++j)
     {
       stk::mesh::Entity edge_node = bulk.get_entity(stk::topology::NODE_RANK, gold_edge_node_ids[i][j]);
       edge_nodes.push_back(edge_node);

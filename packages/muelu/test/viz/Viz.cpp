@@ -9,6 +9,10 @@
 
 #include <cstdio>
 #include <unistd.h>
+#if defined(_MSC_VER) && !defined(STDOUT_FILENO)
+#include <io.h>
+#define STDOUT_FILENO 1
+#endif
 #include <iostream>
 
 #include <Teuchos_XMLParameterListHelpers.hpp>

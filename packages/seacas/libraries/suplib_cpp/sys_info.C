@@ -49,7 +49,7 @@ namespace suplib_cpp {
     if (GetVersionEx(&osvi)) {
       DWORD             build = osvi.dwBuildNumber & 0xFFFF;
       std::stringstream str;
-      fmt::print(info, " {}.{} {} (Build {})", osvi.dwMajorVersion, osvi.dwMinorVersion,
+      fmt::print(str, " {}.{} {} (Build {})", osvi.dwMajorVersion, osvi.dwMinorVersion,
                  osvi.szCSDVersion, build);
       os += str.str();
     }

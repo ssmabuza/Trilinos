@@ -40,8 +40,19 @@
 #include "stk_util/util/FeatureTest.hpp"     // for SIERRA_HEAP_INFO, SIERRA_MEMORY_INFO
 #include "stk_util/util/Writer.hpp"          // for operator<<, Writer, dendl
 #include "stk_util/util/Writer_fwd.hpp"      // for LOG_MEMORY
+#ifdef _MSC_VER
+#include <io.h>
+#include <process.h>
+#ifndef F_OK
+#define F_OK 0
+#endif
+#ifndef R_OK
+#define R_OK 4
+#endif
+#else
 #include <pwd.h>                             // for getpwuid, passwd
 #include <unistd.h>                          // for access, getdomainname, geteuid, gethostname
+#endif
 #include <cstdlib>                           // for getenv
 #include <cstring>                           // for strlen
 #include <fstream>
@@ -62,7 +73,8 @@
   #include <sys/resource.h>
 #endif
 
-#if defined(__IBMC__) || defined(__IBMCPP__)
+#if defined(_MSC_VER)
+#elif defined(__IBMC__) || defined(__IBMCPP__)
   #include <sys/utsname.h>
   #include <sys/time.h>
   #include <sys/resource.h>
@@ -154,21 +166,28 @@ get_memory_info(
 std::string
 hostname()
 {
+#ifdef _MSC_VER
+  const char* name = std::getenv("COMPUTERNAME");
+  return name ? std::string(name) : std::string("unknown");
+#else
   char buf[255];
   ::gethostname(buf, sizeof(buf));
   return std::string(buf);
+#endif
 }
 
 std::string
 domainname()
 {
   std::string domain(".");
+#ifndef _MSC_VER
   char buf[255];
 
   int errCode = ::getdomainname(buf, sizeof(buf));
   if (!errCode && ::strlen(buf)) {
     domain += buf;
   }
+#endif
   return domain;
 }
 
@@ -192,7 +211,11 @@ std::string
 username()
 {
   std::string env_user_name = get_env_user();
-#if defined(__CRAYXT_COMPUTE_LINUX_TARGET)
+#if defined(_MSC_VER)
+  if (env_user_name != "unknown") return env_user_name;
+  const char* win_user = std::getenv("USERNAME");
+  return win_user ? std::string(win_user) : std::string("unknown");
+#elif defined(__CRAYXT_COMPUTE_LINUX_TARGET)
   std::string user_name(get_param("username"));
 
   if (user_name.empty()) {
@@ -215,47 +238,71 @@ username()
 std::string
 hardware()
 {
+#ifdef _MSC_VER
+  return "x86_64";
+#else
   struct utsname	uts_name;
 
   uname(&uts_name);
 
   return uts_name.machine;
+#endif
 }
 
 std::string
 osname()
 {
+#ifdef _MSC_VER
+  return "Windows";
+#else
   struct utsname	uts_name;
 
   uname(&uts_name);
 
   return uts_name.sysname;
+#endif
 }
 
 std::string
 osversion()
 {
+#ifdef _MSC_VER
+  return "Windows";
+#else
   struct utsname	uts_name;
 
   uname(&uts_name);
 
   return uts_name.release;
+#endif
 }
 
 int pid()
 {
+#ifdef _MSC_VER
+  return _getpid();
+#else
   return ::getpid();
+#endif
 }
 
 int pgrp()
 {
+#ifdef _MSC_VER
+  return _getpid();
+#else
   return ::getpgrp();
+#endif
 }
 
 bool
 path_access( const std::string & name, int mode)
 {
+#ifdef _MSC_VER
+  return !name.empty() && _access(name.c_str(), mode) == 0;
+#else
   return !name.empty() && ::access(name.c_str(), mode) == 0;
+#endif
 }
 
 bool

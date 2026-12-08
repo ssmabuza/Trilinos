@@ -203,7 +203,7 @@ void delete_entities_and_upward_relations(stk::mesh::BulkData &bulkData, const s
 void connectUpwardEntityToEntity(stk::mesh::BulkData& mesh, stk::mesh::Entity upward_entity,
         stk::mesh::Entity entity, const stk::mesh::Entity* nodes)
 {
-    uint num_nodes = mesh.num_nodes(entity);
+    unsigned int num_nodes = mesh.num_nodes(entity);
     EntityRank entity_rank = mesh.entity_rank(entity);
     stk::topology baseEntityTopology = mesh.bucket(entity).topology();
 
@@ -1068,7 +1068,7 @@ uint16_t calc_owned_closure_count(const BulkData& mesh, Entity entity)
     return 0;
   }
 
-  uint ownedClosureCount = bptr->owned() ? 1 : 0;
+  unsigned int ownedClosureCount = bptr->owned() ? 1 : 0;
 
   EntityRank endRank = static_cast<EntityRank>(mesh.mesh_meta_data().entity_rank_count());
   EntityRank beginRank = static_cast<EntityRank>(mesh.entity_rank(entity)+1);

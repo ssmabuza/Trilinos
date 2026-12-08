@@ -16,10 +16,18 @@
 #include <string>
 #include <cmath>
 #include <cstdlib>
+#ifdef _MSC_VER
+#include <chrono>
+#else
 #include <sys/time.h>
+#endif
 
 double myTime()
 {
+#ifdef _MSC_VER
+  auto now = std::chrono::steady_clock::now().time_since_epoch();
+  return static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(now).count());
+#else
   struct timeval t1;
   double etime;
   double us = 1.0e6;
@@ -27,6 +35,7 @@ double myTime()
   gettimeofday(&t1,NULL);
   etime = t1.tv_sec*us + t1.tv_usec;
   return etime;
+#endif
 }
 
 double totalTime(double start, double end)

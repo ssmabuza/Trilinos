@@ -94,6 +94,9 @@
 #  define SIERRA_MPI_ABORT_SIGNAL SIGTERM
 #  define SIERRA_USER_SHUTDOWN_SIGNAL SIGUSR1
 
+#elif defined(_WIN32)	// Windows
+#  define SIERRA_MPI_ABORT_SIGNAL SIGTERM
+
 #else // Unknown platform
 #  warning Could not determine platform/operating system
 #endif
@@ -109,6 +112,8 @@
 #elif defined(__APPLE_CC__)			// Apple compiler
 
 #elif defined(__GNUC__)				// GNU compiler, do this last since *every* compiler thinks its gcc
+
+#elif defined(_MSC_VER)				// MSVC compiler
 
 #else // Unknown compiler
 #  warning Could not determine compiler/runtime

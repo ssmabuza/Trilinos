@@ -52,7 +52,12 @@
 #include <iostream>                                       // for operator<<, basic_ostream, endl
 #include <string>                                         // for string, operator<<, char_traits
 
-#if defined(__GNUC__)
+#if defined(_MSC_VER)
+#include <chrono>
+#include <ctime>
+#include <direct.h>
+#include <thread>
+#elif defined(__GNUC__)
 #include <sys/resource.h>                                 // for rusage, getrusage, RUSAGE_SELF
 #include <sys/time.h>                                     // for timeval, gettimeofday, timezone
 #endif
@@ -83,17 +88,23 @@ namespace Env {
 double
 wall_now()
 {
+#ifdef _MSC_VER
+  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+#else
   timeval tp;
   struct timezone tz;
   gettimeofday(&tp, &tz);
   return (tp.tv_sec + ((static_cast<double>(tp.tv_usec))/1000000.0));
+#endif
 }
 
 
 double
 cpu_now()
 {
-#if ! defined(__PGI)
+#if defined(_MSC_VER)
+  return static_cast<double>(std::clock()) / static_cast<double>(CLOCKS_PER_SEC);
+#elif ! defined(__PGI)
   struct rusage my_rusage;
 
   getrusage(RUSAGE_SELF, &my_rusage);
@@ -171,6 +182,15 @@ architecture()
 const std::string
 working_directory() 
 {
+#ifdef _MSC_VER
+  char cwd[_MAX_PATH];
+  std::string directory = get_param("directory");
+  if ((directory.empty() || directory[0] != '/') && _getcwd(cwd, _MAX_PATH) != nullptr) {
+    directory = cwd;
+    directory += '/';
+  }
+  return directory;
+#else
   char cwd[PATH_MAX];
   std::string directory = get_param("directory");
   if (directory[0] != '/' && getcwd(cwd, PATH_MAX) != nullptr) {
@@ -178,6 +198,7 @@ working_directory()
     directory += '/';
   }
   return directory;
+#endif
 }
 
 std::ostream &
@@ -317,8 +338,12 @@ void abort()
   std::cerr.flush();
   std::cout.flush();
 
+#ifdef _MSC_VER
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+#else
   ::sleep(1); // Give the other processors a chance at
               // catching up, seems to help hanging problems.
+#endif
 
 #ifdef SIERRA_GCOV
   __gcov_dump();

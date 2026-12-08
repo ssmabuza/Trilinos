@@ -153,7 +153,9 @@ EnvSignal::activateSignals()
 #ifndef STK_ASAN_IS_ON
   SignalHandler::instance().add_handler(SIGSEGV, EnvSignal::segvCallback);
   SignalHandler::instance().add_handler(SIGILL, EnvSignal::illCallback);
+#ifdef SIGBUS
   SignalHandler::instance().add_handler(SIGBUS, EnvSignal::busCallback);
+#endif
 //   SignalHandler::instance().add_handler(SIGINT, EnvSignal::intCallback);
 
 #if defined(SIERRA_USER_SHUTDOWN_SIGNAL)
@@ -175,7 +177,9 @@ EnvSignal::deactivateSignals()
 #ifndef STK_ASAN_IS_ON
   SignalHandler::instance().remove_handler(SIGSEGV, EnvSignal::segvCallback);
   SignalHandler::instance().remove_handler(SIGILL, EnvSignal::illCallback);
+#ifdef SIGBUS
   SignalHandler::instance().remove_handler(SIGBUS, EnvSignal::busCallback);
+#endif
 //   SignalHandler::instance().add_handler(SIGINT, EnvSignal::intCallback);
 
 #if defined(SIERRA_USER_SHUTDOWN_SIGNAL)
@@ -207,7 +211,11 @@ EnvSignal::doSignal(
     os << message << "\noccurred at:\n";
     stk::output_stacktrace(os) << "\n";
     m_message = os.str();
+#ifdef _MSC_VER
+    ::longjmp(m_sigJmpBuf, signal);
+#else
     ::siglongjmp(m_sigJmpBuf, signal);
+#endif
   }
 }
 
@@ -229,8 +237,10 @@ EnvSignal::segvHandler()
 void
 EnvSignal::busHandler()
 {
+#ifdef SIGBUS
   SignalHandler::instance().remove_handler(SIGBUS, EnvSignal::busCallback);
   doSignal("Bus error", SIGBUS);
+#endif
 }
 
 

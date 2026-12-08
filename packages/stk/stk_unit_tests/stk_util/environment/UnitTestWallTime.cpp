@@ -1,3 +1,15 @@
+#ifdef _MSC_VER
+#include <chrono>
+#include <thread>
+static inline unsigned int sleep(unsigned int s) {
+  std::this_thread::sleep_for(std::chrono::seconds(s));
+  return 0;
+}
+static inline int usleep(unsigned int us) {
+  std::this_thread::sleep_for(std::chrono::microseconds(us));
+  return 0;
+}
+#endif
 // Copyright 2002 - 2008, 2010, 2011 National Technology Engineering
 // Solutions of Sandia, LLC (NTESS). Under the terms of Contract
 // DE-NA0003525 with NTESS, the U.S. Government retains certain rights

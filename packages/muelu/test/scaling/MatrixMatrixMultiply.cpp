@@ -247,6 +247,13 @@ size_t generateRandomNumber(T a, T b) {
 //- -- --------------------------------------------------------
 
 unsigned int generateSeed(const Teuchos::Comm<int> &comm, const double initSeed) {
+#ifdef _MSC_VER
+  unsigned int seed;
+  if (initSeed > -1)
+    seed = Teuchos::as<unsigned int>(initSeed);
+  else
+    seed = static_cast<unsigned int>(std::time(nullptr));
+#else
   timeval t1;
   gettimeofday(&t1, NULL);
 
@@ -255,6 +262,7 @@ unsigned int generateSeed(const Teuchos::Comm<int> &comm, const double initSeed)
     seed = Teuchos::as<unsigned int>(initSeed);
   else
     seed = t1.tv_usec * t1.tv_sec;
+#endif
 
   const Teuchos::MpiComm<int> *mpiComm = dynamic_cast<const Teuchos::MpiComm<int> *>(&comm);
   TEUCHOS_TEST_FOR_EXCEPTION(mpiComm == 0, MueLu::Exceptions::RuntimeError, "Cast to MpiComm failed");

@@ -49,11 +49,15 @@
 #define SIMD_NAMESPACE kokkos_simd
 
 #ifndef SIMD_ALWAYS_INLINE
+#ifdef _MSC_VER
+#define SIMD_ALWAYS_INLINE __forceinline
+#else
 //currently necessary to avoid the 'always_inline' defined in simd.hpp
 #define SIMD_ALWAYS_INLINE __attribute__((always_inline))
 #endif
+#endif
 
-#ifdef USE_STK_SIMD_NONE
+#if defined(USE_STK_SIMD_NONE) || defined(_MSC_VER)
 #define SIMD_FORCE_SCALAR
 #endif
 
@@ -86,8 +90,12 @@ inline constexpr int nfloats = SIMD_NAMESPACE::native_simd<float>::size();
 //
 #include "SimdLoadStoreImpl.hpp"  // IWYU pragma: export
 //
+#ifdef _MSC_VER
+#include <chrono>
+#else
 #include <sys/resource.h>
 #include <sys/time.h>
+#endif
 
 #include <Kokkos_Macros.hpp>
 
@@ -96,10 +104,14 @@ inline constexpr int nfloats = SIMD_NAMESPACE::native_simd<float>::size();
 namespace stk {
 
 inline double get_time_in_seconds() {
+#ifdef _MSC_VER
+  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+#else
   timeval tp;
   struct timezone tz;
   gettimeofday(&tp, &tz);
   return (tp.tv_sec + tp.tv_usec/1000000.0);
+#endif
 }
 
 namespace simd {

@@ -44,12 +44,19 @@
 #include <vector>                      // for vector, vector<>::const_iterator
 
 extern "C" {
+#ifdef _MSC_VER
+  static void signal_handler(int signal)
+  {
+    sierra::SignalHandler::instance().handle_signal(signal);
+  }
+#else
   static void signal_handler(int signal, siginfo_t * /*sip*/, void * /*ucp*/)
   {
     // This routine is called for all signals...
     // Just a C-callable wrapper around a call to the true signal handler...
     sierra::SignalHandler::instance().handle_signal(signal);
   }
+#endif
 }
 
 namespace sierra {
@@ -169,6 +176,9 @@ SignalHandler::add_handler(
 {
   // See if already handling this signal...
   if (m_handlerMap.find(signal) == m_handlerMap.end()) {
+#ifdef _MSC_VER
+    std::signal(signal, signal_handler);
+#else
     // Tell OS that we want to handle this signal...
     struct sigaction action;
     struct sigaction *old_action = new struct sigaction;
@@ -178,6 +188,7 @@ SignalHandler::add_handler(
     action.sa_flags = SA_SIGINFO;
     ::sigaction(signal, &action, old_action);
     m_oldActionMap.insert(OldActionMap::value_type(signal, old_action));
+#endif
   }
   m_handlerMap.insert(HandlerMap::value_type(signal, &callback));
 }
@@ -200,12 +211,16 @@ SignalHandler::remove_handler(
       ++it;
 
   if (m_handlerMap.find(signal) == m_handlerMap.end()) {
+#ifdef _MSC_VER
+    std::signal(signal, SIG_DFL);
+#else
     OldActionMap::iterator it = m_oldActionMap.find(signal);
     if (it != m_oldActionMap.end()) {
       ::sigaction(signal, (*it).second, NULL);
       delete (*it).second;
       m_oldActionMap.erase(it);
     }
+#endif
   }
 }
 
@@ -233,10 +248,12 @@ SignalHandler::remove_all_handlers()
 {
   m_handlerMap.clear();
 
+#ifndef _MSC_VER
   for (OldActionMap::iterator it = m_oldActionMap.begin(); it != m_oldActionMap.end(); ++it) {
     ::sigaction((*it).first, (*it).second, NULL);
     delete (*it).second;
   }
+#endif
   m_oldActionMap.clear();
 }
 

@@ -1,3 +1,8 @@
+#ifdef _MSC_VER
+#include <cstdlib>
+static inline int setenv(const char* n, const char* v, int o) { if (!o && std::getenv(n)) return 0; return _putenv_s(n, v ? v : ""); }
+static inline int unsetenv(const char* n) { return _putenv_s(n, ""); }
+#endif
 // Copyright 2002 - 2008, 2010, 2011 National Technology Engineering
 // Solutions of Sandia, LLC (NTESS). Under the terms of Contract
 // DE-NA0003525 with NTESS, the U.S. Government retains certain rights

@@ -33,13 +33,20 @@
 // 
 
 #include "stk_util/environment/WallTime.hpp"
+#ifdef _MSC_VER
+#include <chrono>
+#else
 #include <sys/time.h>  // for gettimeofday, timeval, timezone
+#endif
 
 namespace stk {
 
 double
 wall_time()
 {
+#ifdef _MSC_VER
+  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+#else
   timeval tp;
   struct timezone tz;
   ::gettimeofday(&tp, &tz);
@@ -48,6 +55,7 @@ wall_time()
   double milliseconds = tp.tv_usec*1.0e-6;
  
   return seconds + milliseconds;
+#endif
 }
 
 

@@ -105,7 +105,11 @@ struct HostAlignedAllocator
     
   inline Pointer allocate(SizeType n, ConstPointer) {
     size_t requested = n * sizeof(T);
+#ifdef _MSC_VER
+    void* p = _aligned_malloc(stk::adjust_up_to_alignment_boundary(requested, Alignment), Alignment);
+#else
     void* p = std::aligned_alloc(Alignment, stk::adjust_up_to_alignment_boundary(requested, Alignment));
+#endif
     if (!p) {
       p = nullptr;
       throw std::bad_alloc();
@@ -114,7 +118,11 @@ struct HostAlignedAllocator
   }
 
   inline void deallocate(Pointer p, SizeType) {
+#ifdef _MSC_VER
+    _aligned_free(p);
+#else
     free(p);
+#endif
   }
 };
 

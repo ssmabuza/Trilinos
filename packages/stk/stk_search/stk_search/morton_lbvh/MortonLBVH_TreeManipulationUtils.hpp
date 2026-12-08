@@ -105,6 +105,20 @@
 #define AABB_CLZLL(x) (__clzll(x))
 #define AABB_MIN(x, y) (::min(x, y))
 #define AABB_MAX(x, y) (::max(x, y))
+#elif defined(_MSC_VER)
+#include <intrin.h>
+inline int stk_msvc_clz(unsigned int x) {
+  unsigned long idx = 0;
+  return _BitScanReverse(&idx, x) ? static_cast<int>(31 - idx) : 32;
+}
+inline int stk_msvc_clzll(unsigned long long x) {
+  unsigned long idx = 0;
+  return _BitScanReverse64(&idx, x) ? static_cast<int>(63 - idx) : 64;
+}
+#define AABB_CLZ(x) (stk_msvc_clz(static_cast<unsigned int>(x)))
+#define AABB_CLZLL(x) (stk_msvc_clzll(static_cast<unsigned long long>(x)))
+#define AABB_MIN(x, y) (::std::min(x, y))
+#define AABB_MAX(x, y) (::std::max(x, y))
 #else
 #define AABB_CLZ(x) (__builtin_clz(x))
 #define AABB_CLZLL(x) (__builtin_clzll(x))

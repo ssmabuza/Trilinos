@@ -72,6 +72,10 @@ public:
   constexpr KOKKOS_INLINE_FUNCTION operator unsigned int() const noexcept { return static_cast<unsigned int>(m_value); }
   constexpr KOKKOS_INLINE_FUNCTION operator long int() const noexcept { return static_cast<long int>(m_value); }
   constexpr KOKKOS_INLINE_FUNCTION operator unsigned long int() const noexcept { return static_cast<unsigned long int>(m_value); }
+#ifdef _WIN64
+  constexpr KOKKOS_INLINE_FUNCTION operator long long int() const noexcept { return static_cast<long long int>(m_value); }
+  constexpr KOKKOS_INLINE_FUNCTION operator unsigned long long int() const noexcept { return static_cast<unsigned long long int>(m_value); }
+#endif
 
   // Mutating operators
   constexpr KOKKOS_INLINE_FUNCTION Derived& operator++() { ++m_value; return static_cast<Derived&>(*this); }

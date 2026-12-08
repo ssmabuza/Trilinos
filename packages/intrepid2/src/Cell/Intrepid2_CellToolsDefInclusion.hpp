@@ -144,13 +144,13 @@ namespace Intrepid2 {
 
   template<typename DeviceType>
   template<typename InCellViewType,
-           typename InputViewType>
+           typename PointViewType>
   void
   CellTools<DeviceType>::
   checkPointwiseInclusion(       InCellViewType         inCell,
-                           const InputViewType          points,
+                           const PointViewType          points,
                            const shards::CellTopology   cellTopo,
-                           const typename ScalarTraits<typename InputViewType::value_type>::scalar_type threshold ) {
+                           const typename ScalarTraits<typename PointViewType::value_type>::scalar_type threshold ) {
 #ifdef HAVE_INTREPID2_DEBUG
     {
       INTREPID2_TEST_FOR_EXCEPTION( (inCell.rank() != 1) && (inCell.rank() != 2), std::invalid_argument,

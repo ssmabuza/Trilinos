@@ -1,3 +1,13 @@
+#ifdef _MSC_VER
+#include <cstdlib>
+static inline int setenv(const char* name, const char* value, int overwrite) {
+  if (!overwrite && std::getenv(name) != nullptr) return 0;
+  return _putenv_s(name, value ? value : "");
+}
+static inline int unsetenv(const char* name) {
+  return _putenv_s(name, "");
+}
+#endif
 // Copyright 2002 - 2008, 2010, 2011 National Technology Engineering
 // Solutions of Sandia, LLC (NTESS). Under the terms of Contract
 // DE-NA0003525 with NTESS, the U.S. Government retains certain rights

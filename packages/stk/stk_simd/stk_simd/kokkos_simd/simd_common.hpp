@@ -53,7 +53,11 @@ static_assert(false, "Do not include simd impl files directly. Only include stk_
 #include <cstdint>
 
 #ifndef SIMD_ALWAYS_INLINE
+#ifdef _MSC_VER
+#define SIMD_ALWAYS_INLINE __forceinline
+#else
 #define SIMD_ALWAYS_INLINE [[gnu::always_inline]]
+#endif
 #endif
 
 #if defined( __CUDACC__ )

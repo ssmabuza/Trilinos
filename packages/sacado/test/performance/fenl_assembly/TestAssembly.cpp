@@ -23,8 +23,12 @@
 #endif
 
 // For vtune
+#ifdef _MSC_VER
+#include <process.h>
+#else
 #include <sys/types.h>
 #include <unistd.h>
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -84,7 +88,11 @@ int main(int argc, char *argv[])
     // Connect to VTune if requested
     if (vtune) {
       std::stringstream cmd;
+#ifdef _MSC_VER
+      int my_os_pid = _getpid();
+#else
       pid_t my_os_pid=getpid();
+#endif
       const std::string vtune_loc =
         "amplxe-cl";
       const std::string output_dir = "./vtune/vtune.0";

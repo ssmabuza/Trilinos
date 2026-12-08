@@ -214,7 +214,7 @@ namespace BaskerNS
 
 
   template <>
-  class BaskerSSWrapper <long>
+  class BaskerSSWrapper <UF_long>
   {
   public:
     static 
@@ -227,7 +227,7 @@ namespace BaskerNS
      UF_long           &nblks,
      UF_long           *perm,
      UF_long           *perm_in,
-     long              *CC
+     UF_long           *CC
     )
     {
       // NOTE: must be UF_long (not plain `long`), since on Win64 (LLP64) UF_long

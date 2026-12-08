@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <fstream>
 #include <gtest/gtest.h>                // for AssertHelper, EXPECT_EQ, etc
+#ifndef _MSC_VER
 #include <libgen.h>
+#endif
 #include <stk_io/FillMesh.hpp>
 #include <stk_io/StkMeshIoBroker.hpp>
 #include <stk_io/WriteMesh.hpp>

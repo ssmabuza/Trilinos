@@ -55,7 +55,9 @@
 #include <string>
 #include <algorithm>
 #include <fstream>
+#ifndef _MSC_VER
 #include <libgen.h>
+#endif
 
 stk::mesh::Part & create_part(stk::mesh::MetaData& meta, const stk::topology topology, const std::string & blockName, int64_t blockId)
 {

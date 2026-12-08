@@ -59,7 +59,11 @@ public:
 
   void set_vertex_weight( size_t idx, double weight)
   {
+#ifdef _MSC_VER
+    STK_ThrowRequireMsg(mNumFieldCriteria==1 && idx < mVertexWeights.size(), "invalid index for " << __FUNCSIG__);
+#else
     STK_ThrowRequireMsg(mNumFieldCriteria==1 && idx < mVertexWeights.size(), "invalid index for " << __PRETTY_FUNCTION__);
+#endif
     mVertexWeights[idx] = weight;
   }
 

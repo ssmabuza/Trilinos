@@ -20,7 +20,7 @@
 int main(int argc, char* argv[])
 {
 
-  using Int       = long;
+  using Int       = UF_long;
   using Entry     = double;
   using Exe_Space = Kokkos::DefaultHostExecutionSpace;
 

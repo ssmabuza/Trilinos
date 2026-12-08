@@ -12,8 +12,14 @@
 #include <iomanip>
 #include <iostream>
 #include <unistd.h>
+#if defined(_MSC_VER) && !defined(STDOUT_FILENO)
+#include <io.h>
+#define STDOUT_FILENO 1
+#endif
 #include <vector>
+#ifndef _MSC_VER
 #include <sys/resource.h>
+#endif
 
 #include <Teuchos_XMLParameterListHelpers.hpp>
 #include <Teuchos_YamlParameterListHelpers.hpp>
@@ -159,6 +165,9 @@ void reorderMatrix(Teuchos::RCP<Xpetra::Matrix<Scalar, LocalOrdinal, GlobalOrdin
 /*********************************************************************/
 // Gets current memory usage in kilobytes
 size_t get_current_memory_usage() {
+#ifdef _MSC_VER
+  return 0;
+#else
   size_t memory = 0;
 
   // darwin reports rusage.ru_maxrss in bytes
@@ -174,6 +183,7 @@ size_t get_current_memory_usage() {
 
   /* Success */
   return memory;
+#endif
 }
 /*********************************************************************/
 

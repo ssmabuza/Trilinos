@@ -40,7 +40,7 @@
 #include <cstdlib>
 #include <concepts>
 
-template <std::floating_point T>
+template <typename T>
 constexpr T default_tolerance = std::is_same_v<T, float> ? T(1e-6f) : T(1e-12);
 
 template<typename InputType, typename ResultType, typename InputTypeB = InputType>

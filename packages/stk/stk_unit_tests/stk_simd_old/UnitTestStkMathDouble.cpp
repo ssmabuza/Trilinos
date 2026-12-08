@@ -210,8 +210,10 @@ TEST(StkSimd, StkMathDouble_if_then)
 
 TEST(StkSimd, StkMathDouble_isnan)
 {
-  EXPECT_TRUE( stk::math::isnan( 0.0/0.0) );
-  EXPECT_TRUE( !stk::math::isnan(1.0/0.0) );
-  EXPECT_TRUE( !stk::math::isnan(0.0/1.0) );
+  const volatile double zero = 0.0;
+  const volatile double one = 1.0;
+  EXPECT_TRUE( stk::math::isnan( zero/zero) );
+  EXPECT_TRUE( !stk::math::isnan(one/zero) );
+  EXPECT_TRUE( !stk::math::isnan(zero/one) );
   EXPECT_TRUE( !stk::math::isnan(3.4) );
 }

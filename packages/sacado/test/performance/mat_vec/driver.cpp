@@ -20,8 +20,12 @@
 #include "Teuchos_StandardCatchMacros.hpp"
 
 // For vtune
+#ifdef _MSC_VER
+#include <process.h>
+#else
 #include <sys/types.h>
 #include <unistd.h>
+#endif
 #include <algorithm>
 
 void
@@ -241,7 +245,11 @@ do_times_layout(const size_t m,
 // Connect executable to vtune for profiling
 void connect_vtune() {
   std::stringstream cmd;
+#ifdef _MSC_VER
+  int my_os_pid = _getpid();
+#else
   pid_t my_os_pid=getpid();
+#endif
   const std::string vtune_loc =
     "amplxe-cl";
   const std::string output_dir = "./vtune";

@@ -17,6 +17,7 @@
 #include <queue>
 #ifdef _WIN32
 #include <time.h>
+#include <chrono>
 #else
 #include <sys/time.h>
 #endif
@@ -65,9 +66,13 @@ class AlgDistance1 : public Algorithm<Adapter>
     using host_exec = typename femv_t::host_view_type::device_type::execution_space;
     using host_mem = typename femv_t::host_view_type::device_type::memory_space;
     double timer() {
+#ifdef _MSC_VER
+      return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+#else
       struct timeval tp;
       gettimeofday(&tp, NULL);
       return ((double) (tp.tv_sec) + 1e-6 * tp.tv_usec);
+#endif
     }
     
   private:

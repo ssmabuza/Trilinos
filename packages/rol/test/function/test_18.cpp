@@ -69,8 +69,8 @@ int main(int argc, char *argv[]) {
 
   try {
 
-    uint x_dim = 5; // Constraint domain space dimension
-    uint y_dim = 3; // Constraint range space dimension and objective domain space dimension
+    unsigned int x_dim = 5; // Constraint domain space dimension
+    unsigned int y_dim = 3; // Constraint range space dimension and objective domain space dimension
 
 
     // Make a Zakharov objective function f(y)

@@ -33,8 +33,12 @@
 // 
 
 #include "stk_util/environment/CPUTime.hpp"
+#if defined(_MSC_VER)
+#include <ctime>
+#else
 #include <sys/resource.h>  // for rusage, getrusage, RUSAGE_SELF
 #include <sys/time.h>      // for timeval
+#endif
 
 #ifdef __INTEL_LLVM_COMPILER
 #include <time.h>
@@ -42,7 +46,7 @@
 
 namespace stk {
 
-#ifdef __INTEL_LLVM_COMPILER
+#if defined(__INTEL_LLVM_COMPILER) || defined(_MSC_VER)
 double cpu_time()
 {
   clock_t ticks = clock();

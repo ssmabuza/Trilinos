@@ -44,7 +44,7 @@
 #ifdef STK_HAVE_BOOST
 #include "boost/version.hpp"
 #if BOOST_VERSION >= 106500
-#ifndef STK_NO_BOOST_STACKTRACE
+#if !defined(STK_NO_BOOST_STACKTRACE) && !defined(_MSC_VER)
 #define STK_HAVE_BOOST_STACKTRACE
 #endif
 #endif

@@ -20,6 +20,10 @@
 #define KOKKOS_INLINE_FUNCTION  inline
 #endif
 
+#if defined(_MSC_VER) && !defined(__PRETTY_FUNCTION__)
+#define __PRETTY_FUNCTION__ __FUNCSIG__
+#endif
+
 #if defined(KOKKOS_ENABLE_CUDA)
 #define MT_ERROR_EXIT(...) \
   Kokkos::abort(#__VA_ARGS__)
@@ -30,6 +34,10 @@
   fprintf(stderr, "\n"); \
   exit(1)
 #endif // KOKKOS_ENABLE_CUDA
+
+#if defined(_MSC_VER) && !defined(__PRETTY_FUNCTION__)
+#define __PRETTY_FUNCTION__ __FUNCSIG__
+#endif
 
 #if defined(KOKKOS_ENABLE_CUDA)
 #define MT_WARNING(...) \

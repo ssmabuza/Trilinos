@@ -11,6 +11,10 @@
 #include <iomanip>
 #include <iostream>
 #include <unistd.h>
+#if defined(_MSC_VER) && !defined(STDOUT_FILENO)
+#include <io.h>
+#define STDOUT_FILENO 1
+#endif
 
 #include <Teuchos_XMLParameterListHelpers.hpp>
 #include <Teuchos_StandardCatchMacros.hpp>

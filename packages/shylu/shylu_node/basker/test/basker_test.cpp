@@ -25,7 +25,7 @@ int main(int argc, char* argv[])
      ./driver.exe matrixfilename.mtx nthreads 
   */
 
-  using Int = long;
+  using Int = UF_long;
   using Entry = double;
   using Exe_Space = Kokkos::DefaultHostExecutionSpace;
 

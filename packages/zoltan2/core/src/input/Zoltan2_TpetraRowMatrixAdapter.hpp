@@ -89,7 +89,7 @@ public:
    *  entities appear in the input data structure.
    */
 
-  void setWeightsDevice(typename Base::ConstWeightsDeviceView1D val, int idx);
+  void setWeightsDevice(typename MatrixAdapter<User, UserCoord>::ConstWeightsDeviceView1D val, int idx);
 
   /*! \brief Provide a host view of weights for the primary entity type.
    *    \param val A view to the weights for index \c idx.
@@ -100,7 +100,7 @@ public:
    *  entities appear in the input data structure.
    */
 
-  void setWeightsHost(typename Base::ConstWeightsHostView1D val, int idx);
+  void setWeightsHost(typename MatrixAdapter<User, UserCoord>::ConstWeightsHostView1D val, int idx);
 
   /*! \brief Specify a weight for each row.
    *    \param weightVal A pointer to the weights for this index.
@@ -131,7 +131,7 @@ public:
    *     \endcode
    */
 
-  void setRowWeightsDevice(typename Base::ConstWeightsDeviceView1D val,
+  void setRowWeightsDevice(typename MatrixAdapter<User, UserCoord>::ConstWeightsDeviceView1D val,
                            int idx);
 
   /*! \brief Provide a host view to row weights.
@@ -146,7 +146,7 @@ public:
    *     \endcode
    */
 
-  void setRowWeightsHost(typename Base::ConstWeightsHostView1D val,
+  void setRowWeightsHost(typename MatrixAdapter<User, UserCoord>::ConstWeightsHostView1D val,
                          int idx);
 
 
@@ -179,52 +179,52 @@ public:
   void getRowIDsView(const gno_t *&rowIds) const override;
 
   void getRowIDsHostView(
-      typename Base::ConstIdsHostView &rowIds) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &rowIds) const override;
 
   void getRowIDsDeviceView(
-      typename Base::ConstIdsDeviceView &rowIds) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &rowIds) const override;
 
   void getCRSView(ArrayRCP<const offset_t> &offsets,
                   ArrayRCP<const gno_t> &colIds) const override;
 
   void getCRSHostView(
-      typename Base::ConstOffsetsHostView &offsets,
-      typename Base::ConstIdsHostView &colIds) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView &offsets,
+      typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &colIds) const override;
 
   void getCRSDeviceView(
-      typename Base::ConstOffsetsDeviceView &offsets,
-      typename Base::ConstIdsDeviceView &colIds) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstOffsetsDeviceView &offsets,
+      typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &colIds) const override;
 
   void getCRSView(ArrayRCP<const offset_t> &offsets,
                   ArrayRCP<const gno_t> &colIds,
                   ArrayRCP<const scalar_t> &values) const override;
 
   void getCRSHostView(
-      typename Base::ConstOffsetsHostView &offsets,
-      typename Base::ConstIdsHostView &colIds,
-      typename Base::ConstScalarsHostView &values) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView &offsets,
+      typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &colIds,
+      typename MatrixAdapter<User, UserCoord>::ConstScalarsHostView &values) const override;
 
   void getCRSDeviceView(
-      typename Base::ConstOffsetsDeviceView &offsets,
-      typename Base::ConstIdsDeviceView &colIds,
-      typename Base::ConstScalarsDeviceView &values) const override;
+      typename MatrixAdapter<User, UserCoord>::ConstOffsetsDeviceView &offsets,
+      typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &colIds,
+      typename MatrixAdapter<User, UserCoord>::ConstScalarsDeviceView &values) const override;
 
   int getNumWeightsPerRow() const override;
 
   void getRowWeightsView(const scalar_t *&weights, int &stride,
                          int idx = 0) const override;
 
-  void getRowWeightsDeviceView(typename Base::WeightsDeviceView1D &weights,
+  void getRowWeightsDeviceView(typename MatrixAdapter<User, UserCoord>::WeightsDeviceView1D &weights,
                                   int idx = 0) const override;
 
   void getRowWeightsDeviceView(
-      typename Base::WeightsDeviceView &weights) const override;
+      typename MatrixAdapter<User, UserCoord>::WeightsDeviceView &weights) const override;
 
-  void getRowWeightsHostView(typename Base::WeightsHostView1D &weights,
+  void getRowWeightsHostView(typename MatrixAdapter<User, UserCoord>::WeightsHostView1D &weights,
                                 int idx = 0) const override;
 
   void getRowWeightsHostView(
-      typename Base::WeightsHostView &weights) const override;
+      typename MatrixAdapter<User, UserCoord>::WeightsHostView &weights) const override;
 
   bool useNumNonzerosAsRowWeight(int idx) const override;
 
@@ -250,17 +250,17 @@ protected:
   ArrayRCP<gno_t> columnIds_;
   ArrayRCP<scalar_t> values_;
 
-  typename Base::ConstOffsetsHostView offsHost_;
-  typename Base::ConstIdsHostView colIdsHost_;
-  typename Base::ScalarsHostView valuesHost_;
+  typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView offsHost_;
+  typename MatrixAdapter<User, UserCoord>::ConstIdsHostView colIdsHost_;
+  typename MatrixAdapter<User, UserCoord>::ScalarsHostView valuesHost_;
 
-  typename Base::ConstOffsetsDeviceView offsDevice_;
-  typename Base::ConstIdsDeviceView colIdsDevice_;
-  typename Base::ScalarsDeviceView valuesDevice_;
+  typename MatrixAdapter<User, UserCoord>::ConstOffsetsDeviceView offsDevice_;
+  typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView colIdsDevice_;
+  typename MatrixAdapter<User, UserCoord>::ScalarsDeviceView valuesDevice_;
 
   int nWeightsPerRow_;
   ArrayRCP<StridedData<lno_t, scalar_t>> rowWeights_;
-  typename Base::WeightsDeviceView rowWeightsDevice_;
+  typename MatrixAdapter<User, UserCoord>::WeightsDeviceView rowWeightsDevice_;
   Kokkos::View<bool *, host_t> numNzWeight_;
 
   bool mayHaveDiagonalEntries;
@@ -290,9 +290,9 @@ TpetraRowMatrixAdapter<User, UserCoord>::TpetraRowMatrixAdapter(
   // Unfortunately we have to copy the offsets, column Ids, and vals
   // because column Ids are not usually stored in row id order.
 
-  colIdsHost_ = typename Base::ConstIdsHostView("colIdsHost_", nnz);
-  offsHost_ = typename Base::ConstOffsetsHostView("offsHost_", nrows + 1);
-  valuesHost_ = typename Base::ScalarsHostView("valuesHost_", nnz);
+  colIdsHost_ = typename MatrixAdapter<User, UserCoord>::ConstIdsHostView("colIdsHost_", nnz);
+  offsHost_ = typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView("offsHost_", nrows + 1);
+  valuesHost_ = typename MatrixAdapter<User, UserCoord>::ScalarsHostView("valuesHost_", nnz);
 
   localInds_t localColInds("localColInds", maxNumEntries);
   localVals_t localVals("localVals", maxNumEntries);
@@ -310,17 +310,17 @@ TpetraRowMatrixAdapter<User, UserCoord>::TpetraRowMatrixAdapter(
     }
   }
   offsDevice_ = Kokkos::create_mirror_view_and_copy(
-                        typename Base::device_t(), offsHost_);
+                        typename MatrixAdapter<User, UserCoord>::device_t(), offsHost_);
   colIdsDevice_ = Kokkos::create_mirror_view_and_copy(
-                        typename Base::device_t(), colIdsHost_);
+                        typename MatrixAdapter<User, UserCoord>::device_t(), colIdsHost_);
   valuesDevice_ = Kokkos::create_mirror_view_and_copy(
-                        typename Base::device_t(), valuesHost_);
+                        typename MatrixAdapter<User, UserCoord>::device_t(), valuesHost_);
 
   if (nWeightsPerRow_ > 0) {
     rowWeights_ =
         arcp(new strided_t[nWeightsPerRow_], 0, nWeightsPerRow_, true);
 
-    rowWeightsDevice_ = typename Base::WeightsDeviceView(
+    rowWeightsDevice_ = typename MatrixAdapter<User, UserCoord>::WeightsDeviceView(
         "rowWeightsDevice_", nrows, nWeightsPerRow_);
 
     numNzWeight_ =  Kokkos::View<bool *, host_t>(
@@ -351,7 +351,7 @@ void TpetraRowMatrixAdapter<User, UserCoord>::setWeights(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::setWeightsDevice(
-    typename Base::ConstWeightsDeviceView1D val, int idx) {
+    typename MatrixAdapter<User, UserCoord>::ConstWeightsDeviceView1D val, int idx) {
   if (this->getPrimaryEntityType() == MATRIX_ROW)
     setRowWeightsDevice(val, idx);
   else {
@@ -367,7 +367,7 @@ void TpetraRowMatrixAdapter<User, UserCoord>::setWeightsDevice(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::setWeightsHost(
-    typename Base::ConstWeightsHostView1D val, int idx) {
+    typename MatrixAdapter<User, UserCoord>::ConstWeightsHostView1D val, int idx) {
   if (this->getPrimaryEntityType() == MATRIX_ROW)
     setRowWeightsHost(val, idx);
   else {
@@ -396,7 +396,7 @@ void TpetraRowMatrixAdapter<User, UserCoord>::setRowWeights(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::setRowWeightsDevice(
-    typename Base::ConstWeightsDeviceView1D weights, int idx) {
+    typename MatrixAdapter<User, UserCoord>::ConstWeightsDeviceView1D weights, int idx) {
 
   AssertCondition((idx >= 0) and (idx < nWeightsPerRow_),
                   "Invalid row weight index: " + std::to_string(idx));
@@ -413,12 +413,12 @@ void TpetraRowMatrixAdapter<User, UserCoord>::setRowWeightsDevice(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::setRowWeightsHost(
-    typename Base::ConstWeightsHostView1D weightsHost, int idx) {
+    typename MatrixAdapter<User, UserCoord>::ConstWeightsHostView1D weightsHost, int idx) {
   AssertCondition((idx >= 0) and (idx < nWeightsPerRow_),
                   "Invalid row weight index: " + std::to_string(idx));
 
   auto weightsDevice = Kokkos::create_mirror_view_and_copy(
-      typename Base::device_t(), weightsHost);
+      typename MatrixAdapter<User, UserCoord>::device_t(), weightsHost);
 
   setRowWeightsDevice(weightsDevice, idx);
 }
@@ -484,9 +484,9 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowIDsView(const gno_t *&rowIds
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowIDsHostView(
-    typename Base::ConstIdsHostView &rowIds) const {
+    typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &rowIds) const {
   auto idsDevice = matrix_->getRowMap()->getMyGlobalIndices();
-  auto tmpIds = typename Base::IdsHostView("", idsDevice.extent(0));
+  auto tmpIds = typename MatrixAdapter<User, UserCoord>::IdsHostView("", idsDevice.extent(0));
 
   Kokkos::deep_copy(tmpIds, idsDevice);
 
@@ -496,10 +496,10 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowIDsHostView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowIDsDeviceView(
-    typename Base::ConstIdsDeviceView &rowIds) const {
+    typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &rowIds) const {
 
   auto idsDevice = matrix_->getRowMap()->getMyGlobalIndices();
-  auto tmpIds = typename Base::IdsDeviceView("", idsDevice.extent(0));
+  auto tmpIds = typename MatrixAdapter<User, UserCoord>::IdsDeviceView("", idsDevice.extent(0));
 
   Kokkos::deep_copy(tmpIds, idsDevice);
 
@@ -517,8 +517,8 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getCRSView(ArrayRCP<const offset_t
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getCRSHostView(
-    typename Base::ConstOffsetsHostView &offsets,
-    typename Base::ConstIdsHostView &colIds) const {
+    typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView &offsets,
+    typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &colIds) const {
   auto hostOffsets = Kokkos::create_mirror_view(offsDevice_);
   Kokkos::deep_copy(hostOffsets, offsDevice_);
   offsets = hostOffsets;
@@ -531,8 +531,8 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getCRSHostView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getCRSDeviceView(
-    typename Base::ConstOffsetsDeviceView &offsets,
-    typename Base::ConstIdsDeviceView &colIds) const {
+    typename MatrixAdapter<User, UserCoord>::ConstOffsetsDeviceView &offsets,
+    typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &colIds) const {
   offsets = offsDevice_;
   colIds = colIdsDevice_;
 }
@@ -550,9 +550,9 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getCRSView(ArrayRCP<const offset_t
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getCRSHostView(
-    typename Base::ConstOffsetsHostView &offsets,
-    typename Base::ConstIdsHostView &colIds,
-    typename Base::ConstScalarsHostView &values) const {
+    typename MatrixAdapter<User, UserCoord>::ConstOffsetsHostView &offsets,
+    typename MatrixAdapter<User, UserCoord>::ConstIdsHostView &colIds,
+    typename MatrixAdapter<User, UserCoord>::ConstScalarsHostView &values) const {
   auto hostOffsets = Kokkos::create_mirror_view(offsDevice_);
   Kokkos::deep_copy(hostOffsets, offsDevice_);
   offsets = hostOffsets;
@@ -569,9 +569,9 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getCRSHostView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getCRSDeviceView(
-                  typename Base::ConstOffsetsDeviceView &offsets,
-                  typename Base::ConstIdsDeviceView &colIds,
-                  typename Base::ConstScalarsDeviceView &values) const {
+                  typename MatrixAdapter<User, UserCoord>::ConstOffsetsDeviceView &offsets,
+                  typename MatrixAdapter<User, UserCoord>::ConstIdsDeviceView &colIds,
+                  typename MatrixAdapter<User, UserCoord>::ConstScalarsDeviceView &values) const {
   offsets = offsDevice_;
   colIds = colIdsDevice_;
   values = valuesDevice_;
@@ -599,12 +599,12 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsView(const scalar_t *
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsDeviceView(
-    typename Base::WeightsDeviceView1D &weights, int idx) const {
+    typename MatrixAdapter<User, UserCoord>::WeightsDeviceView1D &weights, int idx) const {
   AssertCondition((idx >= 0) and (idx < nWeightsPerRow_),
                   "Invalid row weight index.");
 
   const auto size = rowWeightsDevice_.extent(0);
-  weights = typename Base::WeightsDeviceView1D("weights", size);
+  weights = typename MatrixAdapter<User, UserCoord>::WeightsDeviceView1D("weights", size);
 
   auto rowWeightsDevice = this->rowWeightsDevice_;
   Kokkos::parallel_for(
@@ -618,7 +618,7 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsDeviceView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsDeviceView(
-    typename Base::WeightsDeviceView &weights) const {
+    typename MatrixAdapter<User, UserCoord>::WeightsDeviceView &weights) const {
 
   weights = rowWeightsDevice_;
 }
@@ -626,11 +626,11 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsDeviceView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsHostView(
-    typename Base::WeightsHostView1D &weights, int idx) const {
+    typename MatrixAdapter<User, UserCoord>::WeightsHostView1D &weights, int idx) const {
   AssertCondition((idx >= 0) and (idx < nWeightsPerRow_),
                   "Invalid row weight index.");
 
-  auto weightsDevice = typename Base::WeightsDeviceView1D(
+  auto weightsDevice = typename MatrixAdapter<User, UserCoord>::WeightsDeviceView1D(
       "weights", rowWeightsDevice_.extent(0));
   getRowWeightsDeviceView(weightsDevice, idx);
 
@@ -641,7 +641,7 @@ void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsHostView(
 ////////////////////////////////////////////////////////////////////////////
 template <typename User, typename UserCoord>
 void TpetraRowMatrixAdapter<User, UserCoord>::getRowWeightsHostView(
-    typename Base::WeightsHostView &weights) const {
+    typename MatrixAdapter<User, UserCoord>::WeightsHostView &weights) const {
 
   weights = Kokkos::create_mirror_view(rowWeightsDevice_);
   Kokkos::deep_copy(weights, rowWeightsDevice_);

@@ -165,6 +165,7 @@ public:
 
 protected:
   friend FieldBase;
+  template <typename T_, typename NgpMemSpace_> friend class DeviceField;
   friend sierra::Fmwk::Region;
   friend FieldDataManager;
   template <typename MemSpace_> friend class ConstFieldDataBytes;

@@ -174,8 +174,10 @@ TEST(StkSimd, StkMathFloat_if_then)
 
 TEST(StkSimd, StkMathFloat_isnan)
 {
-  EXPECT_TRUE( stk::math::isnan(0.0f/0.0f) );
-  EXPECT_TRUE( !stk::math::isnan(1.0f/0.0f) );
-  EXPECT_TRUE( !stk::math::isnan(0.0f/1.0f) );
+  const volatile float zero = 0.0f;
+  const volatile float one = 1.0f;
+  EXPECT_TRUE( stk::math::isnan(zero/zero) );
+  EXPECT_TRUE( !stk::math::isnan(one/zero) );
+  EXPECT_TRUE( !stk::math::isnan(zero/one) );
   EXPECT_TRUE( !stk::math::isnan(3.4f) );
 }

@@ -49,6 +49,10 @@ namespace stk { namespace mesh { class FieldBase; } }
 
 namespace stk { namespace mesh {
 
+#ifdef DIFFERENCE
+#undef DIFFERENCE
+#endif
+
 // Specify what can be in the expression tree of a selector
 struct SelectorNodeType
 {

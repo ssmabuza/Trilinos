@@ -36,6 +36,9 @@
 #define STK_UTIL_DIAG_Signal_hpp
 
 #include <setjmp.h>  // for sigjmp_buf
+#ifdef _MSC_VER
+using sigjmp_buf = jmp_buf;
+#endif
 #include <string>    // for string
 
 

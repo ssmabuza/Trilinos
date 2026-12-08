@@ -27,6 +27,9 @@
       typename Tpetra::MultiVector<SC, LO, GO,                                 \
                                    NT>::wrapped_dual_view_type::DVT>;
 
+#ifdef _MSC_VER
+#define BELOS_TPETRA_EXTERN_CALL(CLASS, SC, LO, GO, NT)
+#else
 #define BELOS_TPETRA_EXTERN_CALL(CLASS, SC, LO, GO, NT)                        \
   extern template class CLASS<SC, Tpetra::MultiVector<SC, LO, GO, NT>,         \
                               Tpetra::Operator<SC, LO, GO, NT>,                \
@@ -36,6 +39,7 @@
       Tpetra::Operator<SC, LO, GO, NT>,                                        \
       typename Tpetra::MultiVector<SC, LO, GO,                                 \
                                    NT>::wrapped_dual_view_type::DVT>;
+#endif
 
 TPETRA_ETI_MANGLING_TYPEDEFS()
 
